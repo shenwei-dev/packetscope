@@ -2,7 +2,7 @@
 
 基于 Python、PySide6、Npcap 与 DuckDB 的 Windows 桌面抓包与协议分析工具。
 
-采集层直接调用 Npcap 原生接口（`wpcap.dll`），协议解析使用自研的原始字节解析器，支持 pcap/pcapng 流式读写、显示过滤器、协议树与字节高亮联动、TCP 流重组与 Follow Stream、TLS 密钥日志解密、HTTP 对象导出、DuckDB SQL 分析以及命令行无头模式与规则触发抓包。
+采集层直接调用 Npcap 原生接口，协议解析使用自研的原始字节解析器，支持 pcap/pcapng 流式读写、显示过滤器、协议树与字节高亮联动、TCP 流重组与 Follow Stream、TLS 密钥日志解密、HTTP 对象导出、DuckDB SQL 分析以及命令行无头模式与规则触发抓包。
 
 ![PacketScope 界面](docs/screenshot.png)
 
@@ -24,7 +24,7 @@
 - Windows 10/11（64 位），Python 3.10+（开发环境为 Python 3.13）
 - [Npcap](https://npcap.com/#download)（安装时勾选 **Install Npcap in WinPcap API-compatible Mode**，确保 `wpcap.dll` 可用）
 - 实时抓包需要**管理员权限**；离线文件分析、SQL、TLS 离线解密无需管理员权限
-- Python 依赖见 `requirements.txt`（Scapy 仅用于网卡枚举与测试数据生成，不参与抓包热路径）
+- Python 依赖见 `requirements.txt`
 
 ## 安装与运行
 
@@ -158,14 +158,14 @@ packet-sniffer/
 ## 开发与测试
 
 ```powershell
-# 单元测试（86 项）
+# 单元测试
 python -m unittest discover -s tests -p "test_*.py" -v
 
 # PySide6 GUI + DuckDB 冒烟测试
 python tests\pyside_smoke.py
 ```
 
-`tests/pyside_screenshot.py` 可在离屏模式（`QT_QPA_PLATFORM=offscreen`）下重新生成 `docs/screenshot.png`。
+`tests/pyside_screenshot.py` 可在离屏模式下重新生成 `docs/screenshot.png`。
 
 ## 打包为 exe
 
@@ -177,18 +177,6 @@ pyinstaller --noconfirm --clean PacketScope.spec
 - 产物：`dist\PacketScope.exe`（单文件；已内置 `plugins/redis.py` 等插件目录）
 - 自检：`.\dist\PacketScope.exe --self-test`（验证插件加载、DuckDB、pcapng 读写与 cryptography 依赖，返回码 0 表示通过）
 - 目标机器运行实时抓包仍需管理员权限与已安装的 Npcap；Npcap 安装包不随仓库分发，请从官网下载
-
-## 已知限制
-
-- Windows 为完整验证平台；Linux/macOS 的 libpcap 后端与权限检测已实现但未实机验证。
-- 未实现 IPv4/IPv6 分片重组；HTTP/2、HTTP/3/QUIC、WebSocket、SMB 等尚未深度解析。
-- TLS 解密需要捕获到完整握手且密钥日志包含对应会话密钥；TLS 1.0 隐式 IV 暂不支持；解密后的 HTTP/2 明文按文本/Hex 展示。
-- 单包 HTTP 解析针对头部完整的报文；跨包分段/非首分段在列表中可能回退显示为 TCP，完整请求响应请通过“会话/流 → 跟踪会话”查看。
-- 校验和只写入字段状态（`*.checksum.status`），不默认生成专家错误，避免本机校验和卸载造成误报。
-- 插件为进程内 Python 代码，无沙箱隔离，请仅加载可信插件。
-- 远程抓包需要本机具备可执行的 SSH/远端命令环境，且远端已安装 tcpdump 或 dumpcap。
-- 名称解析的 DNS 映射仅来自当前会话捕获到的响应，内置 OUI 仅为常用厂商子集。
-- 着色规则仅支持按显示过滤表达式匹配前景/背景色；自动更新检查尚未实现；崩溃恢复快照仅覆盖界面实时抓包期间（每 10 秒）。
 
 ## 声明
 
