@@ -1,0 +1,4 @@
+scapy==2.8.0
+PySide6>=6.8
+duckdb>=1.1
+cryptography>=42

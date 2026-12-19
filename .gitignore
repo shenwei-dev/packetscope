@@ -1,0 +1,38 @@
+# Python 缓存与构建产物
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# 虚拟环境
+.venv/
+venv/
+env/
+
+# PyInstaller 打包产物
+build/
+dist/
+*.manifest
+
+# 运行时数据与分析输出
+*.pcap
+*.pcapng
+*.cap
+*.duckdb
+*.db
+*.har
+*.log
+audit*.jsonl
+
+# 编辑器 / 系统文件
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db
+
+# 本地第三方安装包（Npcap 等请从官网下载，不随仓库分发）
+installers/
+*.exe
